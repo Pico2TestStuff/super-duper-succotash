@@ -1,0 +1,112 @@
+<!DOCTYPE html><html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Player</title><style>
+html, body {
+  margin: 0;
+  height: 100%;
+  background: black;
+  overflow: hidden;
+}
+
+#game {
+  width: 100%;
+  height: 100%;
+}
+
+/* Back button */
+#backBtn {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 999;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+/* Error message */
+#error {
+  color: red;
+  text-align: center;
+  margin-top: 20px;
+}
+</style></head><body><button id="backBtn" onclick="goBack()">⬅ Back</button>
+
+<div id="game"></div>
+<div id="error"></div><script>
+function goBack() {
+  window.location.href = "index.html";
+}
+
+// Load config
+const configRaw = localStorage.getItem("emu_config");
+
+if (!configRaw) {
+  document.getElementById("error").innerText = "No game selected.";
+  throw new Error("Missing config");
+}
+
+const config = JSON.parse(configRaw);
+
+// Detect device
+const isMobile = /Mobi|Android/i.test(navigator.userAgent);
+const isPC = !isMobile;
+
+// ===== DOS MODE =====
+if (config.type === "dos") {
+  const script = document.createElement("script");
+  script.src = "https://js-dos.com/6.22/current/js-dos.js";
+
+  script.onload = () => {
+    Dos(document.getElementById("game"), {
+      url: config.bundle
+    });
+  };
+
+  document.body.appendChild(script);
+
+// ===== EMULATOR MODE =====
+} else if (config.type === "emulator") {
+
+  window.EJS_player = "#game";
+  window.EJS_core = config.core;
+  window.EJS_gameUrl = config.rom;
+
+  // CDN (no setup needed)
+  window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+
+  // Core settings
+  window.EJS_startOnLoaded = true;
+  window.EJS_gamepad = true;
+
+  // Input modes
+  if (isMobile) window.EJS_mobile = true;
+  if (isPC) window.EJS_keyboard = true;
+
+  // Load emulator
+  const script = document.createElement("script");
+  script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+
+  script.onerror = () => {
+    document.getElementById("error").innerText = "Failed to load emulator.";
+  };
+
+  document.body.appendChild(script);
+
+} else {
+  document.getElementById("error").innerText = "Invalid config.";
+}
+
+// Try fullscreen for better UX
+document.body.addEventListener("click", () => {
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}, { once: true });
+
+</script></body>
+</html>
