@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game System</title><style>
+body {
+  margin: 0;
+  background: linear-gradient(135deg,#0a0a0a,#111);
+  color: white;
+  font-family: Arial;
+}
+
+h1 {
+  text-align: center;
+  padding: 10px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  padding: 12px;
+}
+
+.game {
+  background: #1a1a1a;
+  border-radius: 14px;
+  padding: 15px;
+  text-align: center;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.game:hover {
+  background: #333;
+  transform: scale(1.05);
+}
+</style></head><body><h1>🎮 Game System</h1><div class="grid">
+  <!-- CHANGE THESE FILENAMES TO MATCH YOUR ROMS -->
+  <div class="game" onclick="launchGame('gba','game.gba')">GBA Game</div>
+  <div class="game" onclick="launchGame('nes','game.nes')">NES Game</div>
+  <div class="game" onclick="launchGame('snes','game.sfc')">SNES Game</div>
+  <div class="game" onclick="launchGame('gb','game.gb')">Game Boy</div>
+  <div class="game" onclick="launchGame('psx','game.bin')">PSX Game</div>
+  <div class="game" onclick="launchDOS('game.jsdos')">DOS Game</div>
+</div><script>
+// Build a clean config object instead of random variables
+function launchGame(core, file) {
+  const config = {
+    type: "emulator",
+    core: core,
+    rom: "roms/" + file
+  };
+
+  localStorage.setItem("emu_config", JSON.stringify(config));
+  window.location.href = "player.html";
+}
+
+function launchDOS(file) {
+  const config = {
+    type: "dos",
+    bundle: "roms/" + file
+  };
+
+  localStorage.setItem("emu_config", JSON.stringify(config));
+  window.location.href = "player.html";
+}
+</script></body>
+</html>
